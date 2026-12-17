@@ -185,3 +185,8 @@ do $$ declare t text; begin
     execute format('create policy p_%1$s_member on %1$s for select using (my_perm(''assets''))', t);
   end loop;
 end $$;
+
+-- صلاحيات الوصول من التطبيق (الحماية الفعلية من سياسات RLS اللي فوق)
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant execute on function is_owner(), my_perm(text) to authenticated;
