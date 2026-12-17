@@ -181,14 +181,15 @@ export function parseWorkbook(buf: ArrayBuffer, cats: Category[]): ImportResult 
   log.push(`تحويلات بين الحسابات: ${used.size / 2}، دخل: ${inc}، مصروف: ${exp}، سداد على الأصول: ${pay}`);
   res.assets.forEach((a) => { a.initial_cost = Math.round(a.initial_cost * 100) / 100; });
 
-  // المشروع مع الشريك (شيت سيد رمضان)
-  const sr = rowsOf('سيد رمضان');
-  if (sr.length && s(sr[0]?.[1]) === 'البيان') {
+  // شيتات المشاريع مع شريك: عناوينها (التاريخ، البيان، الحساب، انا، ...)، واسم الشيت هو اسم الشريك
+  for (const sheet of wb.SheetNames) {
+    const sr = rowsOf(sheet);
+    if (s(sr[0]?.[1]) !== 'البيان' || s(sr[0]?.[3]) !== 'انا') continue;
     let mine = 0;
     for (let j = 1; j < sr.length; j++) { const r = sr[j] || []; if (!s(r[1])) break; if (isNum(r[3])) mine += r[3]; }
-    const partner: Party = { id: uid(), name: 'سيد رمضان', currency: 'EGP', opening_balance: 0, notes: 'شريك المشروع', archived: false };
-    if (!res.parties.some((p) => p.name === partner.name)) res.parties.push(partner);
-    res.projects.push({ id: uid(), name: 'مشروع المواشي مع سيد رمضان', currency: 'EGP', my_share_pct: 50, partner_id: res.parties.find((p) => p.name === partner.name)!.id, opening_balance: Math.round(mine * 100) / 100, notes: 'رأس المال والمصاريف من الشيت', archived: false });
+    let partner = res.parties.find((p) => p.name === sheet);
+    if (!partner) { partner = { id: uid(), name: sheet, currency: 'EGP', opening_balance: 0, notes: 'شريك مشروع', archived: false }; res.parties.push(partner); }
+    res.projects.push({ id: uid(), name: `مشروع مع ${sheet}`, currency: 'EGP', my_share_pct: 50, partner_id: partner.id, opening_balance: Math.round(mine * 100) / 100, notes: 'رأس المال والمصاريف من الشيت', archived: false });
   }
   log.push(`أشخاص: ${res.parties.length}، أصول: ${res.assets.length}، مشاريع: ${res.projects.length}`);
   return res;
