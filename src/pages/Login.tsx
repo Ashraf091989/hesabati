@@ -13,7 +13,7 @@ export default function Login() {
     setBusy(true);
     const { error } = mode === 'in'
       ? await sb.auth.signInWithPassword({ email: email.trim(), password: pass })
-      : await sb.auth.signUp({ email: email.trim(), password: pass, options: { data: { display_name: name.trim() || undefined } } });
+      : await sb.auth.signUp({ email: email.trim(), password: pass, options: { emailRedirectTo: location.origin + location.pathname, data: { display_name: name.trim() || undefined } } });
     setBusy(false);
     if (error) return toast(error.message.includes('Invalid login') ? 'الإيميل أو كلمة السر غلط' : error.message);
     if (mode === 'up') toast('اتعمل الحساب. لو وصلك إيميل تأكيد، أكده وبعدين سجل دخول.');
