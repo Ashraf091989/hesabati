@@ -11,11 +11,17 @@ export interface Store {
 }
 
 const CFG_KEY = 'hesabati.cloud';
+// قاعدة البيانات الأساسية للتطبيق (المفتاح ده عام ومخصص للمتصفح، والحماية من سياسات RLS)
+const DEFAULT_CLOUD = { url: 'https://itptjenzpzfaonbcsgco.supabase.co', key: 'sb_publishable_SbTbyN5Xw5KYhiCtIhrsSw_zwVgE9a7' };
 export function getCloudConfig(): { url: string; key: string } | null {
-  try { return JSON.parse(localStorage.getItem(CFG_KEY) || 'null'); } catch { return null; }
+  try {
+    const v = localStorage.getItem(CFG_KEY);
+    if (v === 'off') return null;
+    return v ? JSON.parse(v) : DEFAULT_CLOUD;
+  } catch { return DEFAULT_CLOUD; }
 }
 export function setCloudConfig(c: { url: string; key: string } | null) {
-  if (c) localStorage.setItem(CFG_KEY, JSON.stringify(c)); else localStorage.removeItem(CFG_KEY);
+  localStorage.setItem(CFG_KEY, c ? JSON.stringify(c) : 'off');
 }
 
 let sb: SupabaseClient | null = null;

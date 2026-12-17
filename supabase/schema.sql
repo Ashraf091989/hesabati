@@ -8,7 +8,7 @@ create table if not exists profiles (
   id uuid primary key references auth.users on delete cascade,
   display_name text,
   role text not null default 'member' check (role in ('owner','member')),
-  can_add_expense boolean not null default true,
+  can_add_expense boolean not null default false,
   can_view_own boolean not null default true,
   can_view_all_expenses boolean not null default false,
   can_view_reports boolean not null default false,
